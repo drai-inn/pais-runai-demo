@@ -117,9 +117,11 @@ until it is `Completed` or `Failed`. Read the logs with the CLI as above.
 
 This is the same request `runai workload submit` makes.
 
-For unattended use (for example from a scheduled job), create an access key in the web UI
-(user settings, **Access keys**) and exchange it for a token instead of using
-`runai auth get-token`:
+### Without the runai CLI
+
+For unattended use (for example from a scheduled job), or to use the API without the CLI,
+create an access key in the web UI (user settings, **Access keys**) and exchange it for a
+token instead of using `runai auth get-token`:
 
 ```bash
 curl -X POST "$RUNAI_URL/api/v1/token" -H "Content-Type: application/json" \
@@ -127,6 +129,17 @@ curl -X POST "$RUNAI_URL/api/v1/token" -H "Content-Type: application/json" \
 ```
 
 The token is in the `accessToken` field of the response.
+
+To do this in `api/submit.sh`, comment out the `runai auth get-token` line, uncomment the
+`curl` lines below it and set the key in your environment:
+
+```bash
+export RUNAI_CLIENT_ID=<id>
+export RUNAI_CLIENT_SECRET=<secret>
+```
+
+Don't write the key into the script or any other file in the repo, where it could be
+committed by mistake.
 
 ## Adapting the examples
 

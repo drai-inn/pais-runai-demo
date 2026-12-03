@@ -9,6 +9,10 @@ JOB_FILE=${1:?usage: $0 <job manifest>}
 
 # A short-lived access token for the user logged in with `runai login` (see setup.sh).
 TOKEN=$(runai auth get-token -o plaintext)
+# Or, without the runai CLI: a token from an access key created in the web UI
+# (user settings, Access keys), with RUNAI_CLIENT_ID and RUNAI_CLIENT_SECRET set.
+# TOKEN=$(curl -fsS -X POST "$RUNAI_URL/api/v1/token" -H "Content-Type: application/json" \
+#   -d "{\"grantType\": \"client_credentials\", \"clientID\": \"$RUNAI_CLIENT_ID\", \"clientSecret\": \"$RUNAI_CLIENT_SECRET\"}" | jq -r .accessToken)
 
 api() {
   curl -fsS -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" "$@"
