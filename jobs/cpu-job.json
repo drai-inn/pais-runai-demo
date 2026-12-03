@@ -1,0 +1,54 @@
+{
+  "apiVersion": "batch/v1",
+  "kind": "Job",
+  "metadata": {
+    "name": "demo-cpu"
+  },
+  "spec": {
+    "backoffLimit": 0,
+    "template": {
+      "spec": {
+        "restartPolicy": "Never",
+        "containers": [
+          {
+            "name": "main",
+            "image": "python:3.14-slim",
+            "command": [
+              "sh",
+              "-c",
+              "echo \"job $JOB_NAME starting on $(hostname)\"; n=$(shuf -i 10-40 -n 1); echo \"working for ${n}s\"; sleep \"$n\"; echo done"
+            ],
+            "env": [
+              {
+                "name": "JOB_NAME",
+                "valueFrom": {
+                  "fieldRef": {
+                    "fieldPath": "metadata.labels['batch.kubernetes.io/job-name']"
+                  }
+                }
+              },
+              {
+                "name": "TZ",
+                "value": "Pacific/Auckland"
+              }
+            ],
+            "resources": {
+              "requests": {
+                "cpu": "1",
+                "memory": "2G"
+              },
+              "limits": {
+                "cpu": "1",
+                "memory": "2G"
+              }
+            },
+            "securityContext": {
+              "allowPrivilegeEscalation": false,
+              "runAsNonRoot": true
+            }
+          }
+        ]
+      }
+    }
+  }
+}

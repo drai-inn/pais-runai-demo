@@ -1,0 +1,64 @@
+{
+  "apiVersion": "batch/v1",
+  "kind": "Job",
+  "metadata": {
+    "name": "demo-gpu"
+  },
+  "spec": {
+    "backoffLimit": 0,
+    "template": {
+      "metadata": {
+        "annotations": {
+          "gpu-fraction": "0.1"
+        }
+      },
+      "spec": {
+        "restartPolicy": "Never",
+        "runtimeClassName": "nvidia",
+        "containers": [
+          {
+            "name": "main",
+            "image": "python:3.14-slim",
+            "command": [
+              "sh",
+              "-c",
+              "echo \"job $JOB_NAME starting on $(hostname)\"; nvidia-smi --query-gpu=name,memory.total --format=csv; n=$(shuf -i 10-40 -n 1); echo \"working for ${n}s\"; sleep \"$n\"; echo done"
+            ],
+            "env": [
+              {
+                "name": "JOB_NAME",
+                "valueFrom": {
+                  "fieldRef": {
+                    "fieldPath": "metadata.labels['batch.kubernetes.io/job-name']"
+                  }
+                }
+              },
+              {
+                "name": "NVIDIA_DRIVER_CAPABILITIES",
+                "value": "compute,utility"
+              },
+              {
+                "name": "TZ",
+                "value": "Pacific/Auckland"
+              }
+            ],
+            "resources": {
+              "requests": {
+                "cpu": "2",
+                "memory": "4G"
+              },
+              "limits": {
+                "cpu": "2",
+                "memory": "4G"
+              }
+            },
+            "securityContext": {
+              "allowPrivilegeEscalation": false,
+              "runAsNonRoot": true
+            }
+          }
+        ]
+      }
+    }
+  }
+}
