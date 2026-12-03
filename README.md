@@ -141,6 +141,11 @@ export RUNAI_CLIENT_SECRET=<secret>
 Don't write the key into the script or any other file in the repo, where it could be
 committed by mistake.
 
+With an access key you don't need the runai CLI at all: skip installing it and skip
+`./setup.sh`. You still need `curl` and `jq`, and `RUNAI_PROJECT` set as in [Setup](#setup).
+Without the CLI, read a job's logs in the web UI (**Workload manager > Workloads**, select
+the job, **Logs**).
+
 ## Adapting the examples
 
 - **Image and command:** change `image` and `command`. The job runs as your own user ID, set
